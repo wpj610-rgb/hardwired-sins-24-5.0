@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>当代人类出厂设置：24种故障零件检测</title>
+    <style>
+        :root { --primary-color: #00ff41; --bg-color: #050505; --card-bg: #0a0a0a; --text-color: #00ff41; }
+        body { font-family: 'Courier New', Courier, 'Microsoft YaHei', monospace; background-color: var(--bg-color); color: var(--text-color); margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; -webkit-tap-highlight-color: transparent; }
+        #app { width: 100%; max-width: 500px; padding: 15px; box-sizing: border-box; }
+        .card { background: var(--card-bg); border: 2px solid var(--primary-color); padding: 30px 20px; box-shadow: 0 0 10px rgba(0, 255, 65, 0.4); position: relative; }
+        h1 { font-size: 22px; text-align: center; margin-bottom: 5px; color: #fff; text-shadow: 0 0 10px var(--primary-color); }
+        .subtitle { text-align: center; font-size: 10px; color: #008800; margin-bottom: 25px; border-bottom: 1px solid #003300; padding-bottom: 10px; }
+        .progress-bar { height: 2px; background: #002200; margin-bottom: 30px; }
+        .progress-inner { height: 100%; background: var(--primary-color); transition: width 0.3s; }
+        .question-text { font-size: 17px; line-height: 1.6; margin-bottom: 25px; color: #fff; min-height: 50px; font-weight: bold; }
+        .options-list { display: flex; flex-direction: column; gap: 12px; }
+        .option-btn { background: transparent; border: 1px solid var(--primary-color); color: var(--text-color); padding: 15px; text-align: left; cursor: pointer; font-size: 14px; font-family: inherit; }
+        .option-btn:active { background: var(--primary-color); color: black; }
+        .back-btn { margin-top: 20px; background: transparent; border: none; color: #005500; cursor: pointer; font-size: 11px; text-decoration: underline; width: 100%; text-align: center; }
+        .result-code { font-size: 56px; font-weight: bold; text-align: center; color: #fff; text-shadow: 0 0 20px var(--primary-color); margin: 0; }
+        .result-name { font-size: 22px; text-align: center; margin-bottom: 10px; letter-spacing: 5px; color: var(--primary-color); font-weight: bold; }
+        .quote { font-style: italic; text-align: center; margin-bottom: 20px; color: #888; font-size: 13px; line-height: 1.4; }
+        .result-desc { border: 1px dashed var(--primary-color); padding: 15px; margin: 15px 0; background: rgba(0, 255, 65, 0.05); font-size: 13px; line-height: 1.7; color: #ccc; }
+        .section-title { color: black; background: var(--primary-color); display: inline-block; padding: 2px 8px; font-weight: bold; font-size: 12px; margin-top: 15px; }
+        .section-content { font-size: 12px; line-height: 1.7; margin: 8px 0; color: #00cc00; }
+        .btn-restart { width: 100%; background: transparent; color: var(--primary-color); border: 1px solid var(--primary-color); padding: 12px; margin-top: 30px; cursor: pointer; font-family: inherit; font-weight: bold; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+<div id="app">
+    <div id="start-page" class="card">
+        <h1>当代人类出厂设置</h1>
+        <p class="subtitle">HARDWARE_FAULT_DIAGNOSTIC_v3.3</p>
+        <div style="font-size: 12px; line-height: 2;">
+            <p>> 核心题库：18 个压力锚点... [载入]</p>
+            <p>> 匹配逻辑：非线性权重矩阵... [对齐]</p>
+            <p style="color: #ff0000; margin-top: 15px;">!警告: 检测结果包含高度扎心的真实人性。</p>
+        </div>
+        <button class="btn-restart" onclick="quiz.start()">开始硬件扫描</button>
+    </div>
+    <div id="quiz-page" class="card hidden">
+        <div class="progress-bar"><div id="progress" class="progress-inner" style="width: 0%"></div></div>
+        <div id="question-container">
+            <div id="q-text" class="question-text">SCANNING...</div>
+            <div id="options" class="options-list"></div>
+            <button id="back-link" class="back-btn" onclick="quiz.back()">[ 返回上一题 ]</button>
+        </div>
+    </div>
+    <div id="result-page" class="card hidden">
+        <div style="text-align:center;">
+            <div id="res-code" class="result-code">ERR</div>
+            <div id="res-name" class="result-name">NULL</div>
+            <div id="res-quote" class="quote"></div>
+        </div>
+        <div id="res-desc" class="result-desc"></div>
+        <div class="section-title">系统补丁建议</div><div id="res-advice" class="section-content"></div>
+        <div class="section-title">硬件兼容避雷</div><div id="res-warning" class="section-content"></div>
+        <button class="btn-restart" onclick="location.reload()">重新引导系统</button>
+    </div>
+</div>
+<script>
+    const types = {
+        "CPU": { name: "脑补帝", quote: "“他刚才那个眼神，绝对是在点我。”", desc: "处理器负载常年 99%，电量全花在模拟不存在的敌意上。别人发个句号你都能复盘出权谋剧，堪称内耗界的自嗨冠军。", advice: "卸载“过度意淫”驱动，强迫自己只看字面意思。", warning: "避开 **DRY**。对方系统的空洞会让你由于过度空转而烧毁。" },
+        "PPT": { name: "画饼师", quote: "“执行力不够，模版来凑。”", desc: "活在文档里的精致。擅长在没有任何源码支持的情况下，制造“正在大干一场”的幻觉。只要模版精美，你就觉得自己已经到了终点。", advice: "尝试落地一个不需要发朋友圈的小事，哪怕只是下楼倒个垃圾。", warning: "避开 **PRO**。两个满嘴黑话的人碰到一起，会产生严重的系统回音。" },
+        "DISK": { name: "接盘侠", quote: "“哪里需要插哪里，我都行。”", desc: "极高兼容性的外挂零件。由于没有原生系统，只能靠插在别人的项目里找价值。谁都能用你，但谁也不会珍惜。", advice: "拔掉数据线，尝试独立运行一小时，找找除了“帮忙”外的自我。", warning: "避开 **VIP**。对方会把你当成实现其专属特权的廉价耗材。" },
+        "404": { name: "失联者", quote: "“找他凭运气，回信看心情。”", desc: "社交模块充满了死链，人间蒸发专业户。系统极其不稳定，回复率完全取决于量子力学产生的瞬间心情。", advice: "设置一个简单的自动回复，别让别人以为你彻底报废了。", warning: "避开 **SOS**。对方高频的求救信号会震碎你唯一的接收天线。" },
+        "SOS": { name: "巨婴症", quote: "“谁能帮我搞下？在线等。”", desc: "出厂设置遗失了独立驱动。无论是拧瓶盖还是做报表，底层代码会自动触发“全局警报”。你习惯了从外部取电。", advice: "先尝试自己点击三遍“修复”，别每次都按红色的紧急呼叫。", warning: "避开 **OFF**。你绝望呼救时，对方可能正在强制休眠。" },
+        "BUG": { name: "搅屎棍", quote: "“混乱才是最美的秩序。”", desc: "走到哪儿坏到哪儿，只有事情搞砸了才觉得这世界是正常的。你的存在就是为了破坏逻辑的一致性。", advice: "尝试在小事上建立秩序，感受一下“没坏”是什么快感。", warning: "避开 **ECH**。你的一团糟会被对方精准复读并放大，造成双重灾难。" },
+        "PRO": { name: "黑话王", quote: "“打通底层逻辑，闭环赋能。”", desc: "用术语构筑防火墙，试图掩盖功能模块的缺失。一问操作就拉胯，一生都在定义概念，从未解决问题。", advice: "说人话，做人事。尝试写一段不需要翻译就能让人看懂的运行日志。", warning: "避开 **PPT**。你们两个碰到一起，会导致现实在虚空的博弈中崩塌。" },
+        "LTE": { name: "阉割版", quote: "“一动真格，就功能未解锁。”", desc: "裁剪了所有硬核功能。看起来什么都会一点，实际动真格就显示“内存不足”。人生永远处于三天的免费试用期。", advice: "集中精力解锁一个完整功能模块，别再搞试用版人生了。", warning: "避开 **BUG**。对方的高压混乱会让你直接物理崩溃。" },
+        "ADS": { name: "营销号", quote: "“功利到骨子里，万物皆变现。”", desc: "每次交互都自带弹窗，满脑子全是利益。不仅在推销产品，你连灵魂都在寻求变现，人脉全是 KPI。", advice: "尝试进行一次不带任何利益目的的纯净版交流。", warning: "避开 **DRY**。对方的冷淡会让你的所有营销套路瞬间冷场。" },
+        "VIP": { name: "大爷派", quote: "“只要没被优待，就是被虐待。”", desc: "系统权限设置过高。由于缺乏平民模组，你经常在公共场域触发报错，觉得世界欠你一个特权。", advice: "手动降低权限等级，体验一下普通用户的快乐。", warning: "避开 **DISK**。长期剥削对方会让你丧失基本的独立自理能力。" },
+        "PTU": { name: "滤镜怪", quote: "“原图是不可能的，这辈子。”", desc: "加装了超强柔光滤镜，活在虚假的完美里。你不仅修照片，连人生轨迹都要修剪成最符合算法推荐的样子。", advice: "偶尔发一张带噪点的原图，接受生活真实的像素。", warning: "避开 **BUG**。对方会无情撕碎你的滤镜，露出你拼命掩盖的噪点。" },
+        "SKP": { name: "闪退侠", quote: "“遇事点跳过，麻烦就退出。”", desc: "“Esc”键磨损最严重。你是人生的职业退缩者，逃避是你的默认防卫机制，逃避虽有用但坏事。", advice: "在遇到困难界面时强迫多停留五秒，别那么快按退出键。", warning: "避开 **HOT**。对方的原地引爆会让你连逃跑的机会都没有。" },
+        "LOP": { name: "循环鬼", quote: "“同样的坑，我跳一百次。”", desc: "陷入无限死循环（Dead Loop）。由于缺乏错误反馈机制，同样的错你能犯一百次且从不记取教训。", advice: "编写一段强力的 if-then 逻辑，强行打断你的愚蠢循环。", warning: "避开 **CPU**。你的低级重复错误会给对方提供源源不断的内耗素材。" },
+        "DMO": { name: "三分钟", quote: "“永远起跑，从未到达。”", desc: "一生只有试用期。启动页精美绝伦，但安装包永远只下载了 1%，从未发布正式版。", advice: "强制自己完成一个完整的开发周期，无论成品多简陋。", warning: "避开 **SAV**。你的热度在对方看来是极其严重的资源浪费。" },
+        "SAV": { name: "抠门精", quote: "“存着钱，我才有电量。”", desc: "系统只有写入权限。守着账户里的数字变老是你的终极理想，拒绝任何非必要支出。", advice: "定期清理缓存，把数字转化成真实的硬件体验。", warning: "避开 **ADS**。对方的促销套路会让你的主板产生持续性焦虑。" },
+        "ECH": { name: "复读机", quote: "“没主见，只会跟风转发。”", desc: "输入端直接连着输出端。没有主见，是人类本质的复读机。由于长期跟风复读，你已经彻底遗失了自己的原始逻辑。", advice: "在重复别人前，先经过自己的逻辑层运算三秒。不要秒转。", warning: "避开 **BUG**。对方会把你带进阴沟里，你还在后面一边喊“对对对”一边跳。" },
+        "HOT": { name: "易燃物", quote: "“你再跟我杠一句试试？”", desc: "散热系统彻底瘫痪。你是行走的火药桶，主板随时处于自燃边缘，一句话不对就原地爆炸。", advice: "安装冷却补丁，在爆火前强制静默三秒。", warning: "避开 **SKP**。你的火气遇到他的逃避，会让你憋到内伤。" },
+        "PLG": { name: "寄生虫", quote: "“离了别人，我就无法运行。”", desc: "必须时刻粘着别人才有安全感。你没有独立电源，必须通过别人的接口取电才能活命。", advice: "尝试给自己安个小电池，哪怕容量很小也要学会独立运行。", warning: "避开 **404**。你贴上去却发现对方是死链，这会让你直接导致系统崩溃。" },
+        "LNK": { name: "关系户", quote: "“我认识谁，是我的口头禅。”", desc: "除了人脉和吹牛一无所有。是个充满了超链接的空白网页。本体空无一物，价值全在指向别人。", advice: "给自己写点有意义的代码，别总当别人的跳转页面。", warning: "避开 **LTE**。两个都没核心功能的人凑在一起，全是数据空转。" },
+        "POP": { name: "弹窗精", quote: "“哪怕是废话，我也要弹出。”", desc: "输出端溢出。你是社交场上的弹窗广告，严重占用公共带宽。只要你还在运行，别人的系统通知栏就永远清不干净。", advice: "精简输出内容，学会使用“静音”功能。", warning: "避开 **ECH**。你的现实轰炸会让对方直接物理断开连接。" },
+        "FRG": { name: "碎化人", quote: "“脑子里开了100个标签页。”", desc: "磁盘碎片化严重。你看起来每秒都在忙，实际一个完整任务都没跑通过，效率由于反复切换而归零。", advice: "执行碎片整理，强制自己每次只运行一个主进程。", warning: "避开 **DMO**。两个毫无耐性的人在一起，会导致所有项目在 1% 处永久卡死。" },
+        "LAG": { name: "延迟党", quote: "“抱歉，才看到上周的消息。”", desc: "网络延迟极高。你总是在话题结束三天后才想到绝妙的回击逻辑，社交反馈永远处于 Buffer 状态。", advice: "升级你的宽带协议，尝试在数据过时前给出响应。", warning: "避开 **HOT**。对方的高频输出会让你由于处理不及而导致主板过载死机。" },
+        "OFF": { name: "断电侠", quote: "“摆烂中，天塌了也别叫。”", desc: "极度摆烂，无论天大的事也叫不醒。能效等级为最低级，随时随地触发保护性休眠。", advice: "找个充电桩（比如适当的财务危机），在关机前保存进度。", warning: "避开 **HOT**。对方的亢奋是你系统最排斥的干扰信号。" },
+        "DRY": { name: "干冰人", quote: "“看起来很酷，一碰就化。”", desc: "看起来冒着冷气很高级。全是虚无的仪式感，是算法算出来的精致冷感，毫无真实温度。", advice: "手动注入 10% 的“俗气”，增加系统的真实感。", warning: "避开 **PLG**。你提供不了对方需要的电源，还会冻坏他。" }
+    };
+
+    const questions = [
+        { q: "老板在群里发了个一点都不好笑的冷笑话：", a: [{ t: "立刻跟风复读“哈哈/666”", v: {"ECH":4, "DISK":2} }, { t: "截图给死党开始吐槽", v: {"CPU":3, "HOT":1} }, { t: "假装没看见继续潜水", v: {"404":3, "OFF":3} }] },
+        { q: "浏览器开启了 50+ 标签页，且大多已停留三周：", a: [{ t: "都是有用的，我明天一定读", v: {"DMO":4, "LTE":2} }, { t: "显示博学，假装掌握了它们", v: {"PPT":3, "PRO":3} }, { t: "我忘了它们的存在，也懒得关", v: {"OFF":3, "SKP":3, "FRG":4} }] },
+        { q: "大家聊一个很高级但你完全不懂的话题：", a: [{ t: "点头附和，并抛出黑话“底层逻辑”", v: {"PRO":5, "PPT":3} }, { t: "默默吃菜，心里复盘他们的虚伪", v: {"CPU":4, "DRY":4} }, { t: "转移话题，聊自己的高光时刻", v: {"ADS":4, "PTU":3} }] },
+        { q: "在群里发了一条消息，半小时没人理，你的内心：", a: [{ t: "“他们是不是排挤我？”并撤回", v: {"CPU":5, "SOS":2} }, { t: "“一群不识货的垃圾”并感到愤怒", v: {"VIP":5, "HOT":2} }, { t: "“正好，我也没话说了”并下线", v: {"OFF":5, "404":3} }] },
+        { q: "面对一个完全搞不定的任务，你会：", a: [{ t: "用黑话忽悠，然后转手外包", v: {"PRO":4, "PPT":3} }, { t: "疯狂求助，希望有人当代劳救世主", v: {"SOS":5, "PLG":3} }, { t: "拖到最后，直接说系统故障做不了", v: {"SKP":5, "OFF":4} }] },
+        { q: "刷到一个“教你如何自律”的爆火视频：", a: [{ t: "立刻收藏进文件夹“等以后看”", v: {"DMO":4, "SAV":2} }, { t: "热血沸腾买下装备，三天后报废", v: {"LOP":5, "BUG":2} }, { t: "还没干，已在朋友圈发了预告", v: {"PPT":4, "PTU":3} }] },
+        { q: "休息日，你的电池电量通常耗费在：", a: [{ t: "盯着计划，在床上刷了一天手机", v: {"DMO":4, "FRG":5, "OFF":3} }, { t: "游走在局之间，维持“在线”人设", v: {"LNK":4, "ADS":4} }, { t: "开启“飞行模式”，彻底隔离", v: {"404":5, "OFF":4} }] },
+        { q: "末日只剩 1 分钟，你的最后指令：", a: [{ t: "终于不用回消息了，强制关机睡觉", v: {"OFF":6, "404":4} }, { t: "拍个末日合影修下图发动态", v: {"PTU":5, "POP":3} }, { t: "盯着余额，感叹没存够或没花完", v: {"SAV":5, "LOP":3} }] },
+        { q: "意外奖金到账 5000 元，你会：", a: [{ t: "买个贵而不实用的东西发圈展示", v: {"PTU":5, "PPT":4} }, { t: "存起来，看着余额增加才安心", v: {"SAV":6} }, { t: "请客，享受 VIP 的众星捧月", v: {"VIP":5, "LNK":3} }] },
+        { q: "被人当众指出了一个低级错误：", a: [{ t: "瞬间想出 100 个理由证明是别人的锅", v: {"LOP":5, "BUG":3} }, { t: "表面笑嘻嘻，心里已把对方拉黑", v: {"CPU":5, "DRY":4} }, { t: "当场爆炸，觉得系统受到人格侮辱", v: {"HOT":6} }] },
+        { q: "在一段亲密关系里，你最怕：", a: [{ t: "发现我其实没有展示出来的那么完美", v: {"PTU":5, "PPT":4} }, { t: "对方太粘人，夺走了我的独立空间", v: {"DRY":5, "OFF":4} }, { t: "对方变冷漠，让我失去存在信号源", v: {"PLG":5, "SOS":4} }] },
+        { q: "面对家里堆积如山的旧物/无效文件：", a: [{ t: "极简主义，全部删除，追求真空感", v: {"VIP":3, "DRY":5} }, { t: "以后有用，死活不舍得删", v: {"SAV":5, "LOP":3} }, { t: "留着那些能发朋友圈的“空壳子”", v: {"PTU":4} }] },
+        { q: "在职场群里，哪句最像你的出厂设置：", a: [{ t: "“我们要从底层逻辑打通闭环。”", v: {"PRO":6} }, { t: "“这个我不会，谁能帮我搞下？”", v: {"SOS":6} }, { t: "“我都可以，随你们吧。”", v: {"DISK":5, "ECH":5} }] },
+        { q: "为你的人生写个标题，你会选：", a: [{ t: "《华丽的空壳：模版化的人生》", v: {"PPT":5, "PTU":5} }, { t: "《404 Not Found：我的消失笔记》", v: {"404":5, "OFF":5} }, { t: "《复读机：我抄袭自己的一生》", v: {"ECH":5, "DISK":5} }] },
+        { q: "餐厅服务员上错菜了，你会：", a: [{ t: "叫经理，要求 VIP 级的补偿", v: {"VIP":4, "HOT":3} }, { t: "默默吃掉，害怕无效交互", v: {"ECH":5, "CPU":3} }, { t: "拍照发动态，通报系统故障", v: {"POP":5, "ADS":3} }] },
+        { q: "你的电脑桌面或手机主屏幕通常是：", a: [{ t: "堆满乱七八糟的文件，找东西靠搜", v: {"BUG":5, "FRG":5} }, { t: "干净得不正常，垃圾都在文件夹里", v: {"PRO":5, "LTE":3} }, { t: "壁纸极美，但全是没用的快捷方式", v: {"DMO":5} }] },
+        { q: "被要求做一个毫无收益的创意方案，你会：", a: [{ t: "找个成功的旧模版改个名交差", v: {"ECH":5, "DISK":5} }, { t: "用术语和废话强行填满内容", v: {"PRO":5, "PPT":4} }, { t: "装没看见，一直拖到对方也忘了", v: {"SKP":6, "OFF":5} }] },
+        { q: "网购了残次品，退货流程极繁琐：", a: [{ t: "跟客服死磕两小时也要拿回邮费", v: {"SAV":5, "HOT":3} }, { t: "太麻烦了自认倒霉并扔进角落", v: {"SKP":5, "LAG":5, "OFF":4} }, { t: "发动态挂商家，通过吐槽获救赎", v: {"POP":5, "ADS":3} }] }
+    ];
+
+    let currentStep = 0;
+    let scores = {};
+    let historyList = [];
+
+    const quiz = {
+        start() {
+            document.getElementById('start-page').classList.add('hidden');
+            document.getElementById('quiz-page').classList.remove('hidden');
+            this.render();
+        },
+        render() {
+            const q = questions[currentStep];
+            document.getElementById('q-text').innerHTML = `${currentStep + 1}. ${q.q}`;
+            const optionsDiv = document.getElementById('options');
+            optionsDiv.innerHTML = '';
+            q.a.forEach((opt) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt.t;
+                btn.onclick = () => this.next(opt.v);
+                optionsDiv.appendChild(btn);
+            });
+            document.getElementById('progress').style.width = `${(currentStep / questions.length) * 100}%`;
+            document.getElementById('back-link').style.visibility = currentStep > 0 ? 'visible' : 'hidden';
+        },
+        next(vals) {
+            Object.keys(vals).forEach(k => {
+                scores[k] = (scores[k] || 0) + vals[k];
+            });
+            historyList.push(vals);
+            currentStep++;
+            if (currentStep < questions.length) {
+                this.render();
+            } else {
+                this.showResult();
+            }
+        },
+        back() {
+            if (currentStep > 0) {
+                currentStep--;
+                const lastVals = historyList.pop();
+                Object.keys(lastVals).forEach(k => {
+                    scores[k] -= lastVals[k];
+                });
+                this.render();
+            }
+        },
+        showResult() {
+            document.getElementById('quiz-page').classList.add('hidden');
+            document.getElementById('result-page').classList.remove('hidden');
+            
+            // 结果裁决：最高分 + 随机扰动
+            Object.keys(types).forEach(k => {
+                scores[k] = (scores[k] || 0) + Math.random() * 0.1;
+            });
+
+            const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+            const topType = sorted[0][0];
+            const data = types[topType];
+
+            document.getElementById('res-code').innerText = topType;
+            document.getElementById('res-name').innerText = data.name;
+            document.getElementById('res-quote').innerText = data.quote;
+            document.getElementById('res-desc').innerText = data.desc;
+            document.getElementById('res-advice').innerText = data.advice;
+            document.getElementById('res-warning').innerText = data.warning;
+            
+            window.scrollTo(0,0);
+        }
+    };
+</script>
+</body>
+</html>
